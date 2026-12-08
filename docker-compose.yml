@@ -1,9 +1,11 @@
 
 services:
   runner:
-    image: ubuntu:22.04
+    build:
+      context: ./runner
+      dockerfile: Dockerfile
     container_name: runner
-    command: sleep infinity
+    command: bash -c "cron && sleep infinity"
     volumes:
       - data:/data
       - ./runner:/opt/runner

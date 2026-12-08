@@ -1,0 +1,46 @@
+---
+- name: Configure ML runner disk management
+  hosts: runners
+  gather_facts: false
+
+  tasks:
+    - name: Create ML data directories
+      ansible.builtin.file:
+        path: "/data/{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop:
+        - checkpoints
+        - cache
+        - logs
+
+    - name: Install cleanup script
+      ansible.builtin.copy:
+        src: ../scripts/cleanup.sh
+        dest: /usr/local/bin/cleanup.sh
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Schedule automatic disk cleanup
+      ansible.builtin.cron:
+        name: "ML runner disk cleanup"
+        minute: "*"
+        job: "/usr/local/bin/cleanup.sh"
+
+    - name: Configure log rotation
+      ansible.builtin.copy:
+        dest: /etc/logrotate.d/ml-runner
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          /data/logs/*.log {
+              size 10M
+              rotate 3
+              compress
+              missingok
+              notifempty
+          }
