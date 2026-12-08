@@ -1,0 +1,17 @@
+groups:
+  - name: disk_alerts
+    rules:
+      - alert: DiskUsageHigh
+        expr: |
+          100 * (
+            1 -
+            node_filesystem_avail_bytes{mountpoint="/data"}
+            /
+            node_filesystem_size_bytes{mountpoint="/data"}
+          ) > 85
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage is above 85%"
+          description: "The /data volume is running out of space."
